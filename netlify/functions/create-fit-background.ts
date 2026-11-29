@@ -14,7 +14,13 @@ import type { HandlerEvent, HandlerResponse } from '../lib/types.js'
 // The `-background.ts` filename makes Netlify 202 instantly then run to completion (15-min cap).
 // Owns the whole job — job file, generation, and the fit commit — so the browser can't orphan it.
 const model = 'gpt-4o'
-const prompt = 'The first image shows the base subject, for body type and pose reference only. Generate a realistic fashion image of a model with the same general build, proportions, skin tone, and relaxed pose as the base subject, wearing all of the clothing items together as one complete outfit. Treat it as a styling mockup — the goal is to show how the items look worn together, not to depict any specific individual. Most items should be worn with a loose, oversized, relaxed fit unless an item is clearly a fitted/slim cut.'
+const prompt = [
+  'The first image is the base subject: reference for body type, proportions, skin tone and pose only. The following images are reference photos of clothing items, for appearance only.',
+  "Generate a single photo of one person with the base subject's build, proportions, skin tone and relaxed pose, wearing all of the clothing items together as one outfit. Full body, front view, centered, plain neutral background.",
+  'Output exactly one figure in one view. Do not include back or side views, multiple poses, separate images of the clothing, flat-lays, collages, text or labels.',
+  'Most items should be worn loose, oversized and relaxed unless an item is clearly a fitted/slim cut.',
+  'The person should be a generic model, not a likeness of the base subject.',
+].join('\n\n')
 const quality = 'low' as const
 const size = '1024x1024' as const
 const CONTEXT_MAX = 500 // defensive server-side cap (textarea caps at 300)
@@ -117,7 +123,7 @@ export const handler = async (event: HandlerEvent): Promise<HandlerResponse> => 
         label('Body type and pose reference:'), image(baseSubjectUrl),
         ...items.flatMap((it, i) => {
           const note = notes.get(`${it.slug}/${it.itemId}`)
-          return [label(`Item ${i + 1} — "${it.name}"${note ? ` (notes: ${note})` : ''}:`), image(it.imageUrl)]
+          return [label(`Item ${i + 1} reference — "${it.name}"${note ? ` (notes: ${note})` : ''}:`), image(it.imageUrl)]
         }),
         label(instructions),
       ]
