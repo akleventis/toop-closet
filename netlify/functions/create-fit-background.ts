@@ -133,7 +133,7 @@ export const handler = async (event: HandlerEvent): Promise<HandlerResponse> => 
         model,
         input: [{ role: 'user', content }],
         // WebP to match the rest of the app's images (and the bg-removal fallback below).
-        tools: [{ type: 'image_generation' as const, quality, size, output_format: 'webp' as const, input_fidelity: 'high' as const }],
+        tools: [{ type: 'image_generation' as const, quality, size, output_format: 'webp' as const }],
       })
       console.log(`[create-fit] job ${jobId} generated in ${((Date.now() - started) / 1000).toFixed(1)}s`)
 
