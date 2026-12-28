@@ -17,7 +17,7 @@ const shared = {
 }
 
 export default defineConfig([
-  globalIgnores(['dist', '.netlify']),
+  globalIgnores(['dist', '.netlify', '.claude']),
   {
     ...shared,
     files: ['**/*.{js,jsx}'],
